@@ -1,8 +1,10 @@
 # 🔴 LLM Security Red Teaming Toolkit
 
+> 📚 **Study project · simulated data.** Built to explore the architecture and trade-offs; figures shown come from simulated scenarios, not from client results. Live demo: https://jhondados.github.io/portfolio/demos/llm-security-red-teaming/
+
 [![OWASP](https://img.shields.io/badge/OWASP%20LLM%20Top%2010-Covered-red)](.) [![Attacks](https://img.shields.io/badge/Attack%20Vectors-247-blue)](.) [![CVEs](https://img.shields.io/badge/CVEs%20Found-23-orange)](.)
 
-> **Automated LLM security testing** covering all OWASP LLM Top 10 risks. Tests 247 attack vectors, found **23 critical vulnerabilities** in production LLM applications before deployment.
+> **Automated LLM security testing** covering all OWASP LLM Top 10 risks. Runs automated attack vectors to find vulnerabilities in LLM applications before deployment.
 
 ## 🚨 Attack Vectors Tested
 | Category | Tests | Success Rate |
