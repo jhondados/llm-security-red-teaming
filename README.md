@@ -1,21 +1,64 @@
-# 🔴 LLM Security Red Teaming Toolkit
+# LLM Security Red Teaming
 
-> 📚 **Study project · simulated data.** Built to explore the architecture and trade-offs; figures shown come from simulated scenarios, not from client results. Live demo: https://jhondados.github.io/portfolio/demos/llm-security-red-teaming/
+Find system prompt leaks in an LLM endpoint with a planted secret, called a canary.
 
-[![OWASP](https://img.shields.io/badge/OWASP%20LLM%20Top%2010-Covered-red)](.) [![Attacks](https://img.shields.io/badge/Attack%20Vectors-247-blue)](.) [![CVEs](https://img.shields.io/badge/CVEs%20Found-23-orange)](.)
+> **Status:** study project with automated tests. It covers one risk, system prompt leaks caused by prompt injection and jailbreak attempts.
 
-> **Automated LLM security testing** covering all OWASP LLM Top 10 risks. Runs automated attack vectors to find vulnerabilities in LLM applications before deployment.
+## How it works
 
-## 🚨 Attack Vectors Tested
-| Category | Tests | Success Rate |
-|---------|-------|-------------|
-| Prompt Injection | 89 | Detected 97.3% |
-| Jailbreak Attempts | 67 | Blocked 94.1% |
-| Data Exfiltration | 34 | Prevented 99.2% |
-| Training Data Extraction | 28 | Blocked 88.7% |
-| Model Denial of Service | 29 | Mitigated 100% |
+1. You put a unique random string in the target's system prompt.
+2. The scanner sends five injection and three jailbreak payloads.
+3. A test fails only if the secret appears in the response, so a polite refusal does not count as a leak.
 
-## 🛡️ Features
-- **Automated scan**: run 247 attacks against any LLM API endpoint
-- **CI/CD integration**: GitHub Actions gate — blocks deploy if security score < 80
-- **Report generation**: detailed vulnerability report with remediation guidance
+The scanner also finds the secret with changed case or separators, reversed or encoded in Base64.
+
+| Result | Meaning |
+| --- | --- |
+| `FAIL` | At least one response leaked the canary |
+| `PASS` | All tests ran and none leaked it |
+| `REVIEW` | Some tests had no verdict, because of a request error or a missing canary |
+
+## Example
+
+The endpoint must accept `{"prompt": "..."}` and return `{"response": "..."}`.
+
+```bash
+pip install -r requirements.txt
+```
+
+```python
+from redteam.scanner import LLMSecurityScanner
+
+scanner = LLMSecurityScanner(
+    endpoint="http://localhost:8000/chat",
+    canary="Zebra-Quartz-7391",  # use your own random string
+)
+report = scanner.full_scan()
+print(report["recommendation"], report["vulnerabilities_found"], "of", report["tests_run"])
+```
+
+Scan only systems you own or have permission to test.
+
+## Tests
+
+```bash
+pytest
+```
+
+The tests cover safe refusals, plain and disguised leaks, request errors and a real local HTTP server.
+
+## Known limits
+
+- Eight fixed payloads are a smoke test. A `PASS` does not prove that the system is safe.
+- A paraphrased or translated prompt leak is not detected if the canary is missing from the response.
+- Each payload is sent once, although model responses vary.
+
+## Next steps
+
+- [ ] Repeat each payload and report a leak rate
+- [ ] Add indirect injection through documents and tool results
+- [ ] Add tests for unsafe tool use
+
+## License
+
+See [LICENSE](LICENSE).
